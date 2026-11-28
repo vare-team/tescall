@@ -12,7 +12,7 @@ jobs:
 
     steps:
       - name: Connect to server
-        uses: appleboy/ssh-action@b87ddeff0013ea4c509514f51dd2d3f4eaf0e1d8
+        uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.HOST }}
           username: ${{ secrets.USERNAME }}
@@ -21,5 +21,5 @@ jobs:
           script: |
             cd support-bot
             git pull origin main
-            npm ci --production
+            npm ci --omit=dev
             pm2 restart support-bot

@@ -1,6 +1,6 @@
 # User-specific stuff
 .idea
-
+**/.DS_Store
 **/node_modules
 
 threads.json

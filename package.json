@@ -7,13 +7,15 @@
 	"type": "module",
 	"private": true,
 	"scripts": {
-		"start": "node --unhandled-rejections=warn --experimental-specifier-resolution=node .",
-		"debug": "nodemon --unhandled-rejections=warn --experimental-specifier-resolution=node .",
-		"lint": "eslint .",
-		"lint:fix": "eslint . --fix"
+		"start": "node .",
+		"debug": "nodemon .",
+		"lint": "npm run lint:js && npm run lint:unused-exports",
+		"lint:js": "eslint .",
+		"lint:fix": "eslint . --fix",
+		"lint:unused-exports": "find-unused-exports"
 	},
 	"engines": {
-		"node": ">=16"
+		"node": ">=24"
 	},
 	"repository": {
 		"type": "git",
@@ -31,20 +33,29 @@
 		]
 	},
 	"dependencies": {
-		"discord.js": "^14.13.0",
+		"discord.js": "^14.28.1",
 		"ms": "^2.1.3"
 	},
 	"devDependencies": {
-		"eslint": "^8.52.0",
-		"eslint-config-prettier": "^9.0.0",
-		"eslint-plugin-prettier": "^5.0.1",
-		"nodemon": "^3.0.1",
-		"prettier": "^3.0.3"
+		"@eslint/js": "^10.0.1",
+		"eslint": "^10.16.0",
+		"eslint-config-prettier": "^10.1.9",
+		"eslint-plugin-prettier": "^5.5.7",
+		"find-unused-exports": "^10.0.0",
+		"globals": "^17.14.0",
+		"nodemon": "^3.1.14",
+		"prettier": "^3.10.1"
 	},
 	"optionalDependencies": {
-		"bufferutil": "^4.0.8",
+		"bufferutil": "^4.2.0",
 		"erlpack": "github:discord/erlpack",
-		"utf-8-validate": "^6.0.3",
-		"zlib-sync": "^0.1.9"
+		"utf-8-validate": "^6.1.0",
+		"zlib-sync": "^0.1.10"
+	},
+	"allowScripts": {
+		"bufferutil@4.2.0": true,
+		"github:discord/erlpack#3b793a333dd3f6a140b9168ea91e9fa9660753ce": true,
+		"fsevents@2.3.2": true,
+		"utf-8-validate@6.1.0": true
 	}
 }

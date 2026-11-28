@@ -26,7 +26,7 @@ export const ButtonStyle = {
 	Primary: 1,
 	Success: 3,
 };
-export const TextInputStyle = {
+const TextInputStyle = {
 	Short: 1,
 	Paragraph: 2,
 };
