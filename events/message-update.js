@@ -1,8 +1,6 @@
-import log from '../utils/log.js';
 import directMessages from '../utils/direct-messages.js';
-import closeTickets from '../utils/close-tickets.js';
 import { ChannelType } from 'discord.js';
-import getMember from '../utils/get-member.js';
+import relayModeratorMessage from '../utils/relay-moderator-message.js';
 
 /**
  * @param {import('discord.js').Message} oldMessage
@@ -17,19 +15,7 @@ export default async function (oldMessage, message) {
 		return;
 	}
 
-	const id = message.channel.id;
-
-	if (message.channel.type === ChannelType.PublicThread && threads.has(id)) {
-		if (!tickets.get(threads.get(id))?.messageLinks[message.id]) return;
-
-		const moderator = (await getMember(message.author.id)) ?? message.author;
-		const opt = { ...(message.content.length && { content: `**${moderator.displayName}**:\n${message.content}` }) };
-		const user = await discordClient.users.fetch(threads.get(id));
-		const fetchedMessage = await user.dmChannel.messages.fetch(tickets.get(user.id).messageLinks[message.id]);
-
-		await fetchedMessage
-			.edit(opt)
-			.then(() => log(`Сообщение было отредактировано и переслано! @${message.author.id}`))
-			.catch(closeTickets(message.channel.id));
+	if (message.channel.type === ChannelType.PublicThread && threads.has(message.channel.id)) {
+		await relayModeratorMessage(message, 'edit');
 	}
 }
