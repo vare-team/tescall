@@ -1,4 +1,4 @@
-import { ActivityType, commands } from '../config.js';
+import { commands } from '../config.js';
 
 import log from '../utils/log.js';
 import messageCreateEvent from './message-create.js';
@@ -6,6 +6,7 @@ import messageUpdateEvent from './message-update.js';
 import messageDeleteEvent from './message-delete.js';
 import interactionCreateEvent from './interaction-create.js';
 import threadDeleteEvent from './thread-delete.js';
+import { ActivityType } from 'discord.js';
 
 export default async function () {
 	log('Авторизация выполнена!');

@@ -1,5 +1,5 @@
-import { ActionRowBuilder, ButtonBuilder, EmbedBuilder } from 'discord.js';
-import { ButtonStyle, colors, TicketTitles } from '../config.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } from 'discord.js';
+import { colors, TicketTitles } from '../config.js';
 import saveTickets from './save-tickets.js';
 import log from './log.js';
 
@@ -8,7 +8,7 @@ import log from './log.js';
  * @param {import('discord.js').User} user
  * @param {String} content
  * @param {import('discord.js').Message['attachments']} attachments
- * @returns {Promise<void>}
+ * @returns {Promise<import('discord.js').Snowflake>}
  */
 export default async function (title = TicketTitles.DEFAULT, user, content, attachments = {}) {
 	const member = await mainGuild.members.fetch(user.id);

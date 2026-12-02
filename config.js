@@ -7,36 +7,19 @@ import {
 	TextInputBuilder,
 	SlashCommandStringOption,
 	PermissionsBitField,
+	TextInputStyle,
+	IntentsBitField,
+	InteractionContextType,
 } from 'discord.js';
 
-export const Permissions = {
-	ModerateMembers: PermissionsBitField.Flags.ModerateMembers,
-	ViewAuditLog: 1 << 7,
-};
-export const Intents = {
-	Guilds: 1 << 0,
-	GuildMembers: 1 << 1,
-	GuildMessages: 1 << 9,
-	DirectMessages: 1 << 12,
-	MessageContent: 1 << 15,
-};
-export const ActivityType = {
-	Custom: 4,
-};
-export const ButtonStyle = {
-	Primary: 1,
-	Success: 3,
-};
-export const TextInputStyle = {
-	Short: 1,
-	Paragraph: 2,
-};
-
-export const ContextType = {
-	Guild: 0,
-	BotDM: 1,
-	PrivateChannel: 2,
-};
+export const Permissions = PermissionsBitField.Flags;
+export const Intents = [
+	IntentsBitField.Flags.Guilds,
+	IntentsBitField.Flags.GuildMembers,
+	IntentsBitField.Flags.GuildMessages,
+	IntentsBitField.Flags.DirectMessages,
+	IntentsBitField.Flags.MessageContent,
+];
 
 export const messages = {
 	hello: 'Здравствуйте, %NAME%!',
@@ -60,6 +43,7 @@ export const messages = {
 	initWelcome: 'Выберите тип вашего обращения',
 	initWelcomeDescription: 'Для продолжения выберите тип вашего обращения с помощью кнопок ниже.',
 	initWelcomeSent: 'Сообщение было отправлено в текущий канал.',
+	initWelcomeError: 'Не удалось отправить сообщение в этот канал.',
 	closedDmErrorDescription: 'Перед созданием тикета, откройте лс.',
 	ticketSent: 'Ваше обращение отправлено.',
 	ticketNotFound: 'Тикет отсутствует!',
@@ -183,14 +167,14 @@ export const commands = {
 			'ru',
 			'обращение на свободную тематику, для перепроверки бота используйте /перепроверка_бота'
 		)
-		.setContexts([ContextType.BotDM])
+		.setContexts([InteractionContextType.BotDM])
 		.toJSON(),
 	recheck: new SlashCommandBuilder()
 		.setName('bot_recheck')
 		.setNameLocalization('ru', 'перепроверка_бота')
 		.setDescription('opens form for bot recheck')
 		.setDescriptionLocalization('ru', 'открывает форму для отправки бота на перпроверку')
-		.setContexts([ContextType.BotDM])
+		.setContexts([InteractionContextType.BotDM])
 		.toJSON(),
 	mute: new SlashCommandBuilder()
 		.setDefaultMemberPermissions(Permissions.ModerateMembers)
@@ -214,7 +198,7 @@ export const commands = {
 				.setDescription('mute duration, in ms format 1h etc, or -1 for permanent mute')
 				.setDescriptionLocalization('ru', 'длительность мута, в ms формате 1h и т.д., или -1 для мута навсегда')
 		)
-		.setContexts([ContextType.Guild])
+		.setContexts([InteractionContextType.Guild])
 		.toJSON(),
 	unmute: new SlashCommandBuilder()
 		.setDefaultMemberPermissions(Permissions.ModerateMembers)
@@ -230,7 +214,7 @@ export const commands = {
 				.setDescription('user to be unmuted')
 				.setDescriptionLocalization('ru', 'пользователь с кого будет снят мут')
 		)
-		.setContexts([ContextType.Guild])
+		.setContexts([InteractionContextType.Guild])
 		.toJSON(),
 	list: new SlashCommandBuilder()
 		.setDefaultMemberPermissions(Permissions.ViewAuditLog)
@@ -238,7 +222,7 @@ export const commands = {
 		.setNameLocalization('ru', 'список')
 		.setDescription('lists all tickets')
 		.setDescriptionLocalization('ru', 'Выводит список тикетов')
-		.setContexts([ContextType.Guild])
+		.setContexts([InteractionContextType.Guild])
 		.toJSON(),
 	close: new SlashCommandBuilder()
 		.setDefaultMemberPermissions(Permissions.ViewAuditLog)
@@ -254,7 +238,7 @@ export const commands = {
 				.setDescription('user whose ticket will be closed')
 				.setDescriptionLocalization('ru', 'пользователь чей тикет будет закрыт')
 		)
-		.setContexts([ContextType.Guild])
+		.setContexts([InteractionContextType.Guild])
 		.toJSON(),
 	initwelcome: new SlashCommandBuilder()
 		.setDefaultMemberPermissions(Permissions.ViewAuditLog)
@@ -280,7 +264,7 @@ export const commands = {
 				.setDescription('Message description')
 				.setDescriptionLocalization('ru', 'Описание сообщения')
 		)
-		.setContexts([ContextType.Guild])
+		.setContexts([InteractionContextType.Guild])
 		.toJSON(),
 };
 

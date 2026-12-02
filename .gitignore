@@ -1,5 +1,8 @@
 # User-specific stuff
 .idea
+.vscode
+
+.env
 
 **/node_modules
 
