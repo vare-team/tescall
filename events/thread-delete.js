@@ -1,6 +1,7 @@
 import { colors, messages } from '../config.js';
 import removeTicket from '../utils/remove-ticket.js';
 import sendGoodbye from '../utils/send-goodbye.js';
+import ticketCard from '../utils/ticket-card.js';
 
 /**
  *
@@ -18,10 +19,7 @@ export default async function (thread) {
 	if (!check) return;
 
 	if (ticketMsg) {
-		await ticketMsg.edit({
-			embeds: [{ ...ticketMsg.embeds[0], title: messages.goodbye, color: colors.grey }],
-			components: [],
-		});
+		await ticketMsg.edit(ticketCard(ticketMsg, { title: messages.goodbye, color: colors.grey }));
 	}
 
 	await removeTicket(userId);

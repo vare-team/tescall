@@ -1,25 +1,34 @@
 import { colors, messages } from '../../config.js';
-import { EmbedBuilder, ActionRowBuilder, ButtonBuilder } from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ContainerBuilder, ButtonStyle } from 'discord.js';
 
 /**
- * @param {import('discord.js').CommandInteraction} interaction
+ * @param {import('discord.js').ChatInputCommandInteraction} interaction
  * @returns {Promise<void>}
  */
 export default async function (interaction) {
-	const embed = new EmbedBuilder({
-		title: interaction.options.getString('title'),
-		description: interaction.options.getString('description'),
-		color: colors.blue,
-	});
-
-	const components = [
+	const buttons = [
 		new ActionRowBuilder().setComponents([
-			new ButtonBuilder().setCustomId('DEFAULT').setEmoji('💬').setLabel('Вопрос').setStyle(2),
-			new ButtonBuilder().setCustomId('GENERAL').setEmoji('✉️').setLabel('Помощь').setStyle(2),
-			new ButtonBuilder().setCustomId('RECHECK').setEmoji('🔩').setLabel('Перепроверка').setStyle(2),
+			new ButtonBuilder().setCustomId('DEFAULT').setEmoji('💬').setLabel('Вопрос').setStyle(ButtonStyle.Secondary),
+			new ButtonBuilder().setCustomId('GENERAL').setEmoji('✉️').setLabel('Помощь').setStyle(ButtonStyle.Secondary),
+			new ButtonBuilder()
+				.setCustomId('RECHECK')
+				.setEmoji('🔩')
+				.setLabel('Перепроверка')
+				.setStyle(ButtonStyle.Secondary),
 		]),
 	];
-
-	await interaction.channel.send({ components: components, embeds: [embed] });
-	interaction.reply({ content: messages.initWelcomeSent, flags: 'Ephemeral' });
+	const container = new ContainerBuilder()
+		.setAccentColor(colors.blue)
+		.addTextDisplayComponents(textDisplay =>
+			textDisplay.setContent(
+				`## ${interaction.options.getString('title')}\n\n${interaction.options.getString('description')}`
+			)
+		)
+		.addActionRowComponents(buttons);
+	if (interaction.channel?.isSendable()) {
+		await interaction.channel.send({ components: [container], flags: 'IsComponentsV2' });
+		await interaction.reply({ content: messages.initWelcomeSent, flags: 'Ephemeral' });
+	} else {
+		await interaction.reply({ content: messages.initWelcomeError, flags: 'Ephemeral' });
+	}
 }

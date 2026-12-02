@@ -8,8 +8,10 @@ import getThread from './get-thread.js';
  */
 export default function (userId) {
 	return async () => {
+		const ticket = tickets.get(userId);
+		if (!ticket) return;
 		const thread = await getThread(userId).catch(() => {});
 		await thread?.send?.(ticketsErrors.unavailableDm).catch(() => {});
-		await closeTickets(thread?.id ?? tickets.get(userId).thread)();
+		if (tickets.get(userId) === ticket) await closeTickets(ticket.thread)();
 	};
 }

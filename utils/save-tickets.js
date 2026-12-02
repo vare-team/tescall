@@ -20,7 +20,7 @@ export function createFiles() {
 		writeFileSync('./threads.json', '{}', { flag: 'wx' });
 		writeFileSync('./mutes.json', '{}', { flag: 'wx' });
 		// eslint-disable-next-line no-empty
-	} catch (e) {}
+	} catch {}
 }
 
 export function readFiles(path) {

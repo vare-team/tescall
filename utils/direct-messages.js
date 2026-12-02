@@ -85,7 +85,8 @@ https://discord.com/channels/${ticket.guild}/${ticket.thread}/${ticket.messageLi
 	if (embeds.length) opt.embeds = embeds;
 
 	const sendedMsg = await discordWebhook.send(opt);
-	tickets.get(user.id).messageLinks[message.id] = sendedMsg.id;
+	if (tickets.get(user.id) !== ticket) return;
+	ticket.messageLinks[message.id] = sendedMsg.id;
 	saveTickets();
 	log(`Сообщение было получено и переслано! @${user.id}`);
 }

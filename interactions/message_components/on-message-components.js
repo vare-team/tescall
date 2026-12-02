@@ -6,6 +6,7 @@ import log from '../../utils/log.js';
 import { TicketTitles } from '../../config.js';
 import hasTicket from '../../utils/has-ticket.js';
 import unavailableDm from '../../utils/unavailable-dm.js';
+import closeOwn from '../buttons/close-own.js';
 
 /**
  * @param {import('discord.js').BaseInteraction} interaction
@@ -26,6 +27,10 @@ export default async function (interaction) {
 
 			case 'AUTOMESSAGE':
 				await automessageMenu(interaction);
+				break;
+
+			case 'CLOSE_OWN':
+				await closeOwn(interaction);
 				break;
 
 			default:

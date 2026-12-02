@@ -19,9 +19,11 @@ export default async function (message) {
 
 	const id = message.channel.id;
 	if (message.channel.type === ChannelType.PublicThread && threads.has(id)) {
+		const userId = threads.get(id);
+		const ticket = tickets.get(userId);
 		const moderator = (await getMember(message.author.id)) ?? message.author;
-		const user = await discordClient.users.fetch(threads.get(id));
-		const ticket = tickets.get(user.id);
+		const user = await discordClient.users.fetch(userId);
+		if (!ticket || tickets.get(userId) !== ticket) return;
 		const opt = {
 			...(message.content.length && { content: `**${moderator.displayName}**:\n${message.content}` }),
 			...(message.attachments.size && { files: message.attachments.map(a => a.url) }),
@@ -36,8 +38,8 @@ export default async function (message) {
 		};
 
 		const sendedMsg = await user.send(opt).catch(unavailableDm(user.id));
-		if (!sendedMsg) return;
-		tickets.get(user.id).messageLinks[message.id] = sendedMsg.id;
+		if (!sendedMsg || tickets.get(userId) !== ticket) return;
+		ticket.messageLinks[message.id] = sendedMsg.id;
 		saveTickets();
 		log(`Сообщение было получено и переслано! @${message.author.id}`);
 	}

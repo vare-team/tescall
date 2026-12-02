@@ -5,18 +5,22 @@ import getThread from './get-thread.js';
 
 /**
  * @param {import('discord.js').Snowflake} userId
+ * @param {string} [threadNotice]
  * @returns {Promise<void>}
  */
-export default async function (userId) {
+export default async function (userId, threadNotice) {
 	const ticket = tickets.get(userId);
+	if (!ticket) return;
 
-	if (ticket && ticket.active) {
-		const thread = await getThread(userId);
-		await thread.setArchived(true, messages.goodbyeError).catch(() => log('no thread ticket remove'));
-		threads.delete(thread.id);
-	}
-
+	const thread = ticket.active ? getThread(userId).catch(console.error) : null;
+	threads.delete(ticket.thread);
 	tickets.delete(userId);
 	saveTickets();
+
+	const activeThread = await thread;
+	if (activeThread && threadNotice) {
+		await activeThread.send({ content: threadNotice, allowedMentions: { parse: [] } }).catch(console.error);
+	}
+	await activeThread?.setArchived(true, messages.goodbye).catch(console.error);
 	log(`Тикет закрыт! @${userId}`);
 }

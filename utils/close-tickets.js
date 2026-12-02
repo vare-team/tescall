@@ -1,6 +1,7 @@
 import { colors, messages } from '../config.js';
 import removeTicket from './remove-ticket.js';
 import getThread from './get-thread.js';
+import ticketCard from './ticket-card.js';
 
 /**
  * @param {import('discord.js').Snowflake} threadId
@@ -14,10 +15,7 @@ export default function (threadId) {
 		const ticketMsg = await parent.messages.fetch(threadId);
 
 		if (ticketMsg) {
-			await ticketMsg.edit({
-				embeds: [{ ...ticketMsg.embeds[0].data, title: messages.goodbyeError, color: colors.grey }],
-				components: [],
-			});
+			await ticketMsg.edit(ticketCard(ticketMsg, { title: messages.goodbyeError, color: colors.grey }));
 		}
 
 		await removeTicket(user.id);

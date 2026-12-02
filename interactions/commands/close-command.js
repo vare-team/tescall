@@ -2,6 +2,7 @@ import { colors, messages } from '../../config.js';
 import removeTicket from '../../utils/remove-ticket.js';
 import getThread from '../../utils/get-thread.js';
 import sendGoodbye from '../../utils/send-goodbye.js';
+import ticketCard from '../../utils/ticket-card.js';
 
 /**
  * @param {import('discord.js').CommandInteraction} interaction
@@ -19,10 +20,7 @@ export default async function (interaction) {
 		const ticketMsg = await parent.messages.fetch(ticket.thread);
 
 		if (ticketMsg) {
-			await ticketMsg.edit({
-				embeds: [{ ...ticketMsg.embeds[0].data, title: messages.goodbye, color: colors.grey }],
-				components: [],
-			});
+			await ticketMsg.edit(ticketCard(ticketMsg, { title: messages.goodbye, color: colors.grey }));
 		}
 	}
 
