@@ -5,6 +5,7 @@ import removeTicket from '../utils/remove-ticket.js';
 import sendGoodbye from '../utils/send-goodbye.js';
 import { ChannelType } from 'discord.js';
 import getMember from '../utils/get-member.js';
+import forwardedMessage from '../utils/forwarded-message.js';
 /**
  *
  * @param {import('discord.js').Message} message
@@ -17,15 +18,19 @@ export default async function (message) {
 		const user = (await getMember(message.author.id)) ?? message.author;
 		const ticket = tickets.get(user.id);
 		if (!ticket?.messageLinks[message.id]) return;
+		const forwarded = forwardedMessage(message);
+		const content = forwarded?.content ?? message.content;
 		const opt = {
 			username: user.displayName,
 			avatarURL: user.displayAvatarURL(),
 			threadId: ticket.thread,
 
-			...(message.content.length && { content: message.content }),
-			...(message.attachments.size && { files: message.attachments.map(a => a.url) }),
+			...(content.length && { content }),
+			...(!forwarded && message.attachments.size && { files: message.attachments.map(a => a.url) }),
+			...(forwarded && { allowedMentions: { parse: [] } }),
 
 			embeds: [
+				...(forwarded ? [forwarded.embed] : []),
 				...(message.stickers.size
 					? [{ description: `Отправил стикер «${message.stickers.first().name}»\n`, color: colors.blue }]
 					: []),

@@ -1,8 +1,9 @@
-import { EmbedBuilder } from 'discord.js';
+import { EmbedBuilder, MessageReferenceType } from 'discord.js';
 import { colors, messages } from '../config.js';
 import log from './log.js';
 import getMember from './get-member.js';
 import saveTickets from './save-tickets.js';
+import forwardedMessage from './forwarded-message.js';
 
 /**
  * @param {import('discord.js').Message} message
@@ -49,13 +50,17 @@ export default async function (message, action = '') {
 
 	if (!ticket.thread) return;
 
+	const forwarded = forwardedMessage(message);
+	const content = forwarded?.content ?? message.content;
+	const files = forwarded?.files ?? message.attachments.map(attachment => attachment.url);
 	const opt = {
 		username: user.displayName,
 		avatarURL: user.displayAvatarURL(),
 		threadId: ticket.thread,
 
-		...(message.content.length && { content: message.content }),
-		...(message.attachments.size && { files: message.attachments.map(a => a.url) }),
+		...(content.length && { content }),
+		...(files.length && { files }),
+		...(forwarded && { allowedMentions: { parse: [] } }),
 	};
 
 	const embeds = [
@@ -64,22 +69,22 @@ export default async function (message, action = '') {
 			: []),
 	];
 
+	if (forwarded) embeds.push(forwarded.embed);
 	if (action === 'edit')
 		embeds.push({
 			description: `Предыдущее сообщение:
 https://discord.com/channels/${ticket.guild}/${ticket.thread}/${ticket.messageLinks[message.id]}`,
 			color: colors.yellow,
 		});
-	if (
-		(message.reference && Object.keys(ticket.messageLinks).includes(message.reference?.messageId)) ||
-		Object.values(ticket.messageLinks).includes(message.reference?.messageId)
-	)
+	const referenceId = message.reference?.messageId;
+	const replyId =
+		!forwarded && referenceId && message.reference.type !== MessageReferenceType.Forward
+			? ticket.messageLinks[referenceId] ??
+			  Object.keys(ticket.messageLinks).find(key => ticket.messageLinks[key] === referenceId)
+			: undefined;
+	if (replyId)
 		embeds.push({
-			description: `Ответ на сообщение: https://discord.com/channels/${ticket.guild}/${ticket.thread}/${
-				message.mentions.repliedUser.bot
-					? Object.keys(ticket.messageLinks).find(key => ticket.messageLinks[key] === message.reference?.messageId)
-					: ticket.messageLinks[message.reference?.messageId]
-			}`,
+			description: `Ответ на сообщение: https://discord.com/channels/${ticket.guild}/${ticket.thread}/${replyId}`,
 			color: colors.blue,
 		});
 	if (embeds.length) opt.embeds = embeds;
